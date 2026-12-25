@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="sr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpasZaNas — 50% manje na polici, 0% provizije za donacije.</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fraunces & DM Sans / Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#1F4E3D',
+              light: '#2D6A54',
+              dark: '#143328',
+              soft: '#E6EFEA'
+            },
+            terracotta: {
+              DEFAULT: '#C85A32',
+              hover: '#B04B27',
+              soft: '#FBECE6'
+            },
+            cream: {
+              DEFAULT: '#F6F3EC',
+              dark: '#ECE6DA'
+            }
+          },
+          fontFamily: {
+            display: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['DM Sans', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F6F3EC;
+      color: #1E2822;
+      font-family: 'DM Sans', system-ui, sans-serif;
+    }
+    .card-hover {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 36px -12px rgba(27, 67, 50, 0.14);
+    }
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up {
+      animation: fadeInUp 0.45s ease forwards;
+    }
+    /* Custom scrollbar for clean look */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #FAF7F2; }
+    ::-webkit-scrollbar-thumb { background: #C2CCC6; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2D6A4F; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-terracotta/20 selection:text-forest">
+
+  <!-- Toast Notification Container (No alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 1. HEADER / NAVIGACIJA -->
+  <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-forest/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      
+      <!-- Logo & Region Selector -->
+      <div class="flex items-center gap-4 lg:gap-6">
+        <a href="#" class="flex items-center gap-3 group">
+          <!-- Minimalistički geometrijski SVG logo (štit/korpa + suptilni list i kvačica) -->
+          <div class="w-11 h-11 rounded-2xl bg-forest flex items-center justify-center shadow-sm ring-1 ring-forest/15 group-hover:bg-forest-light transition-colors">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M14 2.75L22.5 6.25V13.3C22.5 19.15 18.88 23.95 14 25.45C9.12 23.95 5.5 19.15 5.5 13.3V6.25L14 2.75Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M9.75 14.3L12.6 17.15L18.4 11.35" stroke="#E06D3B" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 6.6C16.2 6.6 17.6 7.8 17.8 9.7C15.9 9.8 14.5 8.8 14 6.6Z" fill="#FFFFFF" fill-opacity="0.9"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <!-- Belo - narandžasto - belo naslov u headeru (na tamno-zelenom bedžu radi visokog kontrasta) -->
+            <span class="inline-flex items-center font-display font-bold text-xl sm:text-2xl tracking-tight bg-forest px-3 py-1 rounded-xl shadow-sm">
+              <span class="text-white">Spas</span><span class="text-[#E06D3B] mx-0.5">Za</span><span class="text-white">Nas</span>
+            </span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-forest/65 block mt-0.5 pl-1">
+              uklj. modul SpasiObrok
+            </span>
+          </div>
+        </a>
+
+        <!-- Izbor regiona u Srbiji -->
+        <div class="hidden sm:flex items-center bg-white border border-forest/15 rounded-xl px-3 py-1.5 shadow-sm">
+          <i class="fa-solid fa-location-dot text-terracotta mr-2 text-sm"></i>
+          <label for="region-select" class="sr-only">Izaberi region</label>
+          <select id="region-select" class="bg-transparent text-sm font-medium text-forest focus:outline-none cursor-pointer pr-1">
+            <option value="Svi regioni">Svi regioni</option>
+            <option value="Južna i Istočna Srbija">Južna i Istočna Srbija / Niš</option>
+            <option value="Beograd">Beograd</option>
+            <option value="Vojvodina">Vojvodina</option>
+            <option value="Šumadija i Zapadna Srbija">Šumadija i Zapadna Srbija</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Navigacija (Desktop) -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-forest/80">
+        <a href="#ponuda" class="hover:text-forest transition-colors">Ponuda</a>
+        <a href="#kako-funkcionise" class="hover:text-forest transition-colors">Kako funkcioniše</a>
+        <a href="#doniraj" class="text-terracotta hover:text-terracotta-hover transition-colors flex items-center gap-1.5">
+          <i class="fa-solid fa-hand-holding-heart"></i> Doniraj paket
+        </a>
+      </nav>
+
+      <!-- Desna strana: Korpa / Rezervacije -->
+      <div class="flex items-center gap-3">
+        <button id="open-cart-btn" type="button" class="relative flex items-center gap-2.5 bg-forest hover:bg-forest-light text-cream px-4 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-sm active:scale-95">
+          <i class="fa-solid fa-bag-shopping text-base"></i>
+          <span class="hidden sm:inline">Rezervacije</span>
+          <span id="cart-badge" class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full bg-terracotta text-white text-xs font-bold">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobilni izbor regiona -->
+    <div class="sm:hidden px-4 pb-3 flex items-center gap-2">
+      <div class="flex-1 flex items-center bg-white border border-forest/15 rounded-xl px-3 py-2 shadow-sm">
+        <i class="fa-solid fa-location-dot text-terracotta mr-2 text-sm"></i>
+        <select id="region-select-mobile" class="w-full bg-transparent text-sm font-medium text-forest focus:outline-none">
+          <option value="Svi regioni">Svi regioni</option>
+          <option value="Južna i Istočna Srbija">Južna i Istočna Srbija / Niš</option>
+          <option value="Beograd">Beograd</option>
+          <option value="Vojvodina">Vojvodina</option>
+          <option value="Šumadija i Zapadna Srbija">Šumadija i Zapadna Srbija</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. HERO SEKCIJA -->
+  <section class="relative overflow-hidden bg-forest text-cream py-16 sm:py-24 lg:py-28">
+    <!-- Dekorativni krugovi u pozadini -->
+    <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-forest-light/40 blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-terracotta/20 blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 animate-fade-in-up">
+          <div class="inline-flex items-center gap-2 bg-cream/10 border border-cream/20 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold text-cream mb-6">
+            <span class="w-2 h-2 rounded-full bg-terracotta animate-pulse"></span>
+            SpasZaNas (ranije SpasiObrok) • Nacionalna hibridna platforma
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight mb-6">
+            <span class="inline-flex flex-wrap items-baseline gap-x-1 mb-2">
+              <span class="text-white">Spas</span><span class="text-[#E06D3B] underline decoration-[#C85A32]/60 decoration-4 underline-offset-4">Za</span><span class="text-white">Nas</span>
+            </span>
+            <span class="block text-cream/95 text-3xl sm:text-4xl lg:text-5xl font-semibold">
+              50% manje na polici, <span class="text-[#E06D3B]">0% provizije</span> za donacije.
+            </span>
+          </h1>
+
+          <p class="text-lg sm:text-xl text-cream/85 leading-relaxed max-w-2xl mb-8">
+            Povezujemo pekare, restorane, supermarkete i apoteke širom Srbije — uključujući naš modul <strong>SpasiObrok</strong> za sveže obroke — sa kupcima kojima su važni ušteda, pametna kupovina i solidarnost.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <a href="#ponuda" class="inline-flex items-center justify-center gap-2 bg-terracotta hover:bg-terracotta-hover text-white font-semibold px-7 py-3.5 rounded-xl transition-all shadow-lg shadow-terracotta/25 active:scale-95">
+              Istraži ponudu <i class="fa-solid fa-arrow-down text-sm"></i>
+            </a>
+            <a href="#doniraj" class="inline-flex items-center justify-center gap-2 bg-cream/10 hover:bg-cream/20 border border-cream/25 text-cream font-semibold px-7 py-3.5 rounded-xl transition-all active:scale-95">
+              <i class="fa-solid fa-heart text-terracotta"></i> Doniraj paket (0% provizije)
+            </a>
+          </div>
+        </div>
+
+        <!-- Desna strana: Vizuelna statistika / kartica poverenja -->
+        <div class="lg:col-span-5">
+          <div class="bg-cream text-forest rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/20">
+            <div class="flex items-center justify-between mb-6 pb-4 border-b border-forest/10">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-terracotta">Dokazano istraživanjem</p>
+                <p class="font-display text-xl font-bold text-forest">Zašto SpasiObrok?</p>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-forest-soft flex items-center justify-center text-forest">
+                <i class="fa-solid fa-shield-heart text-xl"></i>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+              <div class="bg-white rounded-2xl p-4 border border-forest/10">
+                <p class="font-display text-3xl font-bold text-forest">-50%</p>
+                <p class="text-xs sm:text-sm text-forest/70 mt-1">Manja cena na obroke i proizvode pred istekom roka</p>
+              </div>
+              <div class="bg-white rounded-2xl p-4 border border-forest/10">
+                <p class="font-display text-3xl font-bold text-terracotta">0%</p>
+                <p class="text-xs sm:text-sm text-forest/70 mt-1">Provizije na sve humanitarne donacije</p>
+              </div>
+              <div class="bg-white rounded-2xl p-4 border border-forest/10">
+                <p class="font-display text-3xl font-bold text-forest-light">2 načina</p>
+                <p class="text-xs sm:text-sm text-forest/70 mt-1">Konkretan proizvod ili paket iznenađenja</p>
+              </div>
+              <div class="bg-white rounded-2xl p-4 border border-forest/10">
+                <p class="font-display text-3xl font-bold text-forest">5 regiona</p>
+                <p class="text-xs sm:text-sm text-forest/70 mt-1">Dostupno u većim gradovima Srbije</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 bg-forest-soft rounded-2xl p-3.5 text-sm text-forest font-medium">
+              <i class="fa-solid fa-circle-check text-forest-light text-lg shrink-0"></i>
+              <span>Svaki artikal je bezbedan i proveren — preuzima se u lokalu bez plaćanja dostave.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FILTERI I PONUDA -->
+  <main id="ponuda" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 flex-1 w-full">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-terracotta mb-2">Aktivna ponuda danas</p>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-forest">Spasi obrok ili proizvod u blizini</h2>
+      </div>
+      <p id="results-count" class="text-sm font-semibold text-forest/70 bg-white px-4 py-2 rounded-full border border-forest/10 self-start md:self-auto">
+        Prikazano 10 lokala
+      </p>
+    </div>
+
+    <!-- Kontrolna tabla sa filterima -->
+    <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-forest/10 mb-10 space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <!-- Pretraga -->
+        <div class="lg:col-span-5 relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-forest/40"></i>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Pretraži po lokalu, proizvodu, roku ili gradu..."
+            class="w-full pl-11 pr-4 py-3 rounded-xl bg-cream border border-forest/15 text-sm text-forest placeholder:text-forest/45 focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-forest"
+          >
+        </div>
+
+        <!-- Brzi filteri: Sve, Kategorije, Modeli kupovine i Donacije -->
+        <div class="lg:col-span-7 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-forest/60 mr-1">Brzi filteri:</span>
+          <button type="button" data-quick="Sve" class="quick-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-forest text-cream transition-all">Sve</button>
+          <button type="button" data-quick="cat:Hrana i pekare" class="quick-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream text-forest hover:bg-forest-soft transition-all">Hrana i pekare</button>
+          <button type="button" data-quick="cat:Kozmetika i nega" class="quick-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream text-forest hover:bg-forest-soft transition-all">Kozmetika i nega</button>
+          <button type="button" data-quick="cat:Kućna hemija" class="quick-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream text-forest hover:bg-forest-soft transition-all">Kućna hemija</button>
+          <button type="button" data-quick="cat:Suplementi i apoteka" class="quick-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream text-forest hover:bg-forest-soft transition-all">Suplementi i apoteka</button>
+          <button type="button" data-quick="type:Paket iznenađenja" class="quick-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream text-forest hover:bg-forest-soft transition-all">
+            <i class="fa-solid fa-gift mr-1 text-xs"></i>Paketi iznenađenja
+          </button>
+          <button type="button" data-quick="type:Konkretan proizvod" class="quick-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream text-forest hover:bg-forest-soft transition-all">
+            <i class="fa-solid fa-utensils mr-1 text-xs"></i>Konkretan proizvod
+          </button>
+          <button type="button" data-quick="type:Donacije" class="quick-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream text-terracotta hover:bg-terracotta-soft transition-all">
+            <i class="fa-solid fa-heart mr-1 text-xs"></i>Donacije
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. GRID KARTICA PONUDE -->
+    <div id="offers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <!-- Kartice se renderuju dinamički putem JS -->
+    </div>
+
+    <!-- Empty State kada nema rezultata -->
+    <div id="empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-forest/10">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-forest-soft text-forest flex items-center justify-center mb-4">
+        <i class="fa-solid fa-plate-wheat text-2xl"></i>
+      </div>
+      <h3 class="font-display text-xl font-bold text-forest mb-2">Nema rezultata za izabrane filtere</h3>
+      <p class="text-sm text-forest/70 mb-6">Pokušaj da promeniš region, kategoriju ili pojam za pretragu.</p>
+      <button id="reset-filters-btn" type="button" class="px-5 py-2.5 rounded-xl bg-forest text-cream text-sm font-semibold hover:bg-forest-light transition-colors">
+        Prikaži celu Srbiju
+      </button>
+    </div>
+  </main>
+
+  <!-- 5. POSEBNA SEKCIJA: DONIRAJ OBROK (0% PROVIZIJE) -->
+  <section id="doniraj" class="bg-forest-soft/70 border-y border-forest/10 py-16 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-6">
+          <div class="inline-flex items-center gap-2 bg-terracotta-soft text-terracotta px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-4">
+            <i class="fa-solid fa-hand-holding-heart"></i> 0% provizije
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-forest mb-4">
+            Doniraj obrok onima kojima je najpotrebniji
+          </h2>
+          <p class="text-forest/80 text-base sm:text-lg leading-relaxed mb-6">
+            U saradnji sa humanitarnim organizacijama širom Srbije, SpasiObrok ti omogućava da kupiš svež paket hrane ili higijenski/prehrambeni set pred istekom roka po sniženoj ceni i odmah ga proslediš korisnicima. Ne uzimamo nikakvu proviziju — 100% iznosa ide za donaciju.
+          </p>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl p-4 border border-forest/10 flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-terracotta-soft text-terracotta flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-receipt"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-sm text-forest">Transparentna potvrda</h3>
+                <p class="text-xs text-forest/70 mt-0.5">Dobijaš digitalni kod i potvrdu kada je obrok uručen.</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-forest/10 flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-forest-soft text-forest flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-users"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-sm text-forest">Nacionalni uticaj</h3>
+                <p class="text-xs text-forest/70 mt-0.5">Podržavamo lokalne punktove u 5 regiona Srbije.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interaktivni modul brze donacije -->
+        <div class="lg:col-span-6">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-forest/10">
+            <h3 class="font-display text-xl font-bold text-forest mb-5">Brza donacija obroka</h3>
+            
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest/60 mb-2">
+              1. Izaberi humanitarnu organizaciju
+            </label>
+            <div class="grid sm:grid-cols-3 gap-3 mb-5">
+              <button type="button" data-org="Crveni krst Srbije" class="org-btn p-3.5 rounded-xl border-2 border-forest bg-forest-soft/50 text-left transition-all">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-xs sm:text-sm text-forest">Crveni krst Srbije</span>
+                  <i class="fa-solid fa-circle-check text-forest"></i>
+                </div>
+                <p class="text-[11px] text-forest/70">Porodice i ugroženi širom Srbije.</p>
+              </button>
+              <button type="button" data-org="Narodna kuhinja" class="org-btn p-3.5 rounded-xl border-2 border-forest/15 bg-cream text-left transition-all hover:border-forest/40">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-xs sm:text-sm text-forest">Narodna kuhinja</span>
+                  <i class="fa-regular fa-circle text-forest/40"></i>
+                </div>
+                <p class="text-[11px] text-forest/70">Topli obroci i paketi hrane.</p>
+              </button>
+              <button type="button" data-org="Banka hrane" class="org-btn p-3.5 rounded-xl border-2 border-forest/15 bg-cream text-left transition-all hover:border-forest/40">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-xs sm:text-sm text-forest">Banka hrane</span>
+                  <i class="fa-regular fa-circle text-forest/40"></i>
+                </div>
+                <p class="text-[11px] text-forest/70">Prehrambeni i higijenski paketi.</p>
+              </button>
+            </div>
+
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest/60 mb-2">
+              2. Izaberi broj obroka / paketa za donaciju
+            </label>
+            <div class="grid grid-cols-3 gap-3 mb-6">
+              <button type="button" data-qty="1" data-price="350" class="donate-qty-btn py-3 rounded-xl border-2 border-terracotta bg-terracotta-soft text-terracotta font-bold text-sm transition-all">
+                1 obrok<br><span class="text-xs font-medium">350 RSD</span>
+              </button>
+              <button type="button" data-qty="2" data-price="700" class="donate-qty-btn py-3 rounded-xl border-2 border-forest/15 bg-cream text-forest font-bold text-sm transition-all hover:border-terracotta/50">
+                2 obroka<br><span class="text-xs font-medium">700 RSD</span>
+              </button>
+              <button type="button" data-qty="5" data-price="1750" class="donate-qty-btn py-3 rounded-xl border-2 border-forest/15 bg-cream text-forest font-bold text-sm transition-all hover:border-terracotta/50">
+                5 obroka<br><span class="text-xs font-medium">1.750 RSD</span>
+              </button>
+            </div>
+
+            <button id="quick-donate-btn" type="button" class="w-full py-3.5 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white font-bold text-sm sm:text-base transition-all shadow-md shadow-terracotta/20 active:scale-[0.99] flex items-center justify-center gap-2">
+              <i class="fa-solid fa-heart"></i> Doniraj odmah — <span id="donate-btn-amount">350 RSD</span>
+            </button>
+
+            <!-- Potvrda brze donacije -->
+            <div id="donate-confirmation" class="hidden mt-4 p-4 rounded-2xl bg-forest-soft border border-forest/20 text-forest text-sm">
+              <div class="flex items-start gap-3">
+                <i class="fa-solid fa-circle-check text-forest-light text-xl mt-0.5"></i>
+                <div>
+                  <p class="font-bold">Hvala na donaciji! Kod potvrde: <span id="donate-conf-code" class="font-mono bg-white px-2 py-0.5 rounded-md border border-forest/15">SZN-DON-123</span></p>
+                  <p id="donate-conf-text" class="text-xs text-forest/80 mt-1"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. KAKO FUNKCIONIŠE (3 KORAKA) -->
+  <section id="kako-funkcionise" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <p class="text-xs font-bold uppercase tracking-widest text-terracotta mb-2">Jednostavno i brzo</p>
+      <h2 class="font-display text-3xl sm:text-4xl font-bold text-forest mb-3">Kako funkcioniše SpasiObrok?</h2>
+      <p class="text-forest/75">U tri laka koraka spašavaš svežu hranu, štediš novac i pomažeš zajednici.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+      <!-- Korak 1 -->
+      <div class="bg-white rounded-3xl p-8 border border-forest/10 shadow-sm relative">
+        <span class="font-display text-5xl font-bold text-forest/10 absolute top-5 right-6">01</span>
+        <div class="w-14 h-14 rounded-2xl bg-forest-soft text-forest flex items-center justify-center text-2xl mb-6">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+        <h3 class="font-display text-xl font-bold text-forest mb-2">Izaberi obrok, paket ili proizvod</h3>
+        <p class="text-sm text-forest/75 leading-relaxed">
+          Pronađi lokal, supermarket ili drogeriju u svom regionu Srbije i izaberi konkretan artikal ili paket iznenađenja sa 50% popusta.
+        </p>
+      </div>
+
+      <!-- Korak 2 -->
+      <div class="bg-white rounded-3xl p-8 border border-forest/10 shadow-sm relative">
+        <span class="font-display text-5xl font-bold text-terracotta/15 absolute top-5 right-6">02</span>
+        <div class="w-14 h-14 rounded-2xl bg-terracotta-soft text-terracotta flex items-center justify-center text-2xl mb-6">
+          <i class="fa-solid fa-credit-card"></i>
+        </div>
+        <h3 class="font-display text-xl font-bold text-forest mb-2">Plati online uz 50% popusta</h3>
+        <p class="text-sm text-forest/75 leading-relaxed">
+          Brzo i sigurno rezerviši svoju porudžbinu u aplikaciji i odmah dobij digitalni QR kod.
+        </p>
+      </div>
+
+      <!-- Korak 3 -->
+      <div class="bg-white rounded-3xl p-8 border border-forest/10 shadow-sm relative">
+        <span class="font-display text-5xl font-bold text-forest/10 absolute top-5 right-6">03</span>
+        <div class="w-14 h-14 rounded-2xl bg-forest text-cream flex items-center justify-center text-2xl mb-6">
+          <i class="fa-solid fa-bag-shopping"></i>
+        </div>
+        <h3 class="font-display text-xl font-bold text-forest mb-2">Preuzmi u lokalu ili doniraj</h3>
+        <p class="text-sm text-forest/75 leading-relaxed">
+          Pokaži QR kod u navedenom terminu bez plaćanja dostave — ili ga jednim klikom prosledi u humanitarne svrhe.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-forest-dark text-cream/80 py-10 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-forest flex items-center justify-center ring-1 ring-white/15">
+          <svg width="18" height="18" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M14 2.75L22.5 6.25V13.3C22.5 19.15 18.88 23.95 14 25.45C9.12 23.95 5.5 19.15 5.5 13.3V6.25L14 2.75Z" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M9.75 14.3L12.6 17.15L18.4 11.35" stroke="#E06D3B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="font-display font-bold text-lg tracking-tight">
+          <span class="text-white">Spas</span><span class="text-[#E06D3B]">Za</span><span class="text-white">Nas</span>
+        </span>
+      </div>
+      <p class="text-center sm:text-left text-cream/60">„50% manje na polici, 0% provizije za donacije.“ • Uklj. modul SpasiObrok</p>
+      <p class="text-cream/60">© 2026 SpasZaNas</p>
+    </div>
+  </footer>
+
+  <!-- 7. BOČNI PANEL (DRAWER) ZA KORPU I REZERVACIJE -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+    <div id="cart-backdrop" class="drawer-backdrop fixed inset-0 bg-forest-dark/50 backdrop-blur-sm opacity-0"></div>
+    <div id="cart-panel" class="drawer-panel fixed inset-y-0 right-0 w-full max-w-md bg-cream shadow-2xl flex flex-col translate-x-full">
+      
+      <!-- Header drawera -->
+      <div class="px-6 py-5 bg-white border-b border-forest/10 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-xl font-bold text-forest">Tvoje rezervacije</h2>
+          <p class="text-xs text-forest/65">Rezervisani i donirani obroci</p>
+        </div>
+        <button id="close-cart-btn" type="button" class="w-9 h-9 rounded-xl bg-cream hover:bg-forest-soft text-forest flex items-center justify-center transition-colors">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Sadržaj korpe -->
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+        <!-- Renderuje se putem JS -->
+      </div>
+
+      <!-- Potvrda porudžbine (QR Kod) -->
+      <div id="checkout-success" class="hidden flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center text-center">
+        <div class="w-16 h-16 rounded-2xl bg-forest-soft text-forest flex items-center justify-center mb-4">
+          <i class="fa-solid fa-check-double text-2xl"></i>
+        </div>
+        <h3 class="font-display text-2xl font-bold text-forest mb-1">Rezervacija potvrđena!</h3>
+        <p class="text-sm text-forest/75 mb-6">Pokaži ovaj QR kod u lokalu prilikom preuzimanja.</p>
+        
+        <!-- Generisani SVG QR Kod -->
+        <div class="bg-white p-5 rounded-3xl shadow-md border border-forest/10 mb-5 inline-flex flex-col items-center">
+          <svg width="150" height="150" viewBox="0 0 21 21" class="text-forest fill-current" aria-label="QR kod za preuzimanje">
+            <rect x="0" y="0" width="7" height="7" rx="1"/>
+            <rect x="1" y="1" width="5" height="5" fill="#fff"/>
+            <rect x="2" y="2" width="3" height="3"/>
+            <rect x="14" y="0" width="7" height="7" rx="1"/>
+            <rect x="15" y="1" width="5" height="5" fill="#fff"/>
+            <rect x="16" y="2" width="3" height="3"/>
+            <rect x="0" y="14" width="7" height="7" rx="1"/>
+            <rect x="1" y="15" width="5" height="5" fill="#fff"/>
+            <rect x="2" y="16" width="3" height="3"/>
+            <rect x="9" y="1" width="2" height="2"/>
+            <rect x="10" y="4" width="2" height="2"/>
+            <rect x="8" y="8" width="5" height="5" fill="#D96B43" rx="0.8"/>
+            <rect x="2" y="9" width="2" height="2"/>
+            <rect x="5" y="10" width="2" height="2"/>
+            <rect x="14" y="9" width="2" height="2"/>
+            <rect x="17" y="10" width="3" height="2"/>
+            <rect x="9" y="15" width="2" height="2"/>
+            <rect x="12" y="14" width="2" height="4"/>
+            <rect x="15" y="15" width="5" height="2"/>
+            <rect x="16" y="18" width="3" height="3"/>
+          </svg>
+          <p id="pickup-code" class="mt-3 font-mono font-bold text-lg tracking-wider text-forest">SZN-2026-4812</p>
+        </div>
+
+        <p id="checkout-summary-note" class="text-xs text-forest/70 mb-6 max-w-xs"></p>
+        <button id="new-order-btn" type="button" class="px-6 py-3 rounded-xl bg-forest text-cream font-semibold text-sm hover:bg-forest-light transition-colors">
+          Zatvori i nastavi
+        </button>
+      </div>
+
+      <!-- Footer drawera sa sumom -->
+      <div id="cart-footer" class="p-6 bg-white border-t border-forest/10 space-y-4">
+        <div class="space-y-2 text-sm">
+          <div class="flex justify-between text-forest/75">
+            <span>Ukupna ušteda (-50%)</span>
+            <span id="cart-savings" class="font-bold text-forest-light">0 RSD</span>
+          </div>
+          <div class="flex justify-between text-base font-bold text-forest pt-2 border-t border-forest/10">
+            <span>Za plaćanje</span>
+            <span id="cart-total">0 RSD</span>
+          </div>
+        </div>
+        <button id="checkout-btn" type="button" class="w-full py-3.5 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white font-bold text-sm transition-all shadow-md shadow-terracotta/20 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed">
+          Potvrdi rezervaciju
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIKA -->
+  <script>
+    // 1. Realistični podaci lokala, supermarketa i drogerija širom Srbije
+    const offersData = [
+      {
+        id: 1,
+        name: "Pekara Zrno",
+        item: "Burek sa sirom i 2 kroasana",
+        category: "Hrana i pekare",
+        type: "Konkretan proizvod",
+        city: "Beograd",
+        region: "Beograd",
+        expiry: "Ističe danas u 21:00",
+        time: "19:30–21:00",
+        distance: "450 m",
+        originalPrice: 800,
+        price: 400,
+        left: 4,
+        icon: "fa-bread-slice",
+        bg: "from-amber-100 to-orange-50"
+      },
+      {
+        id: 2,
+        name: "Restoran Domaća Priča",
+        item: "Porcija pasulja sa rebarcima i salata",
+        category: "Hrana i pekare",
+        type: "Konkretan proizvod",
+        city: "Novi Sad",
+        region: "Vojvodina",
+        expiry: "Ističe večeras u 20:00",
+        time: "18:00–20:00",
+        distance: "600 m",
+        originalPrice: 900,
+        price: 450,
+        left: 3,
+        icon: "fa-bowl-food",
+        bg: "from-emerald-100 to-teal-50"
+      },
+      {
+        id: 3,
+        name: "Drogerija Natura",
+        item: "Hidratantna krema za lice 50 ml + serum",
+        category: "Kozmetika i nega",
+        type: "Konkretan proizvod",
+        city: "Niš",
+        region: "Južna i Istočna Srbija",
+        expiry: "Rok: 02/2027 (kratak rok)",
+        time: "10:00–20:00",
+        distance: "320 m",
+        originalPrice: 2400,
+        price: 1200,
+        left: 5,
+        icon: "fa-pump-soap",
+        bg: "from-rose-100 to-amber-50"
+      },
+      {
+        id: 4,
+        name: "Supermarket Dom & Više",
+        item: "Tečni deterdžent 3L + omekšivač",
+        category: "Kućna hemija",
+        type: "Konkretan proizvod",
+        city: "Kragujevac",
+        region: "Šumadija i Zapadna Srbija",
+        expiry: "Rok: 04/2027 (promo serija)",
+        time: "09:00–21:00",
+        distance: "750 m",
+        originalPrice: 1600,
+        price: 800,
+        left: 6,
+        icon: "fa-spray-can-sparkles",
+        bg: "from-sky-100 to-emerald-50"
+      },
+      {
+        id: 5,
+        name: "Apoteka Zdravlje Plus",
+        item: "Vitamin D3 + Cink (60 kapsula)",
+        category: "Suplementi i apoteka",
+        type: "Konkretan proizvod",
+        city: "Čačak",
+        region: "Šumadija i Zapadna Srbija",
+        expiry: "Rok: 03/2027 (istek roka)",
+        time: "08:30–20:30",
+        distance: "500 m",
+        originalPrice: 1500,
+        price: 750,
+        left: 8,
+        icon: "fa-pills",
+        bg: "from-teal-100 to-green-50"
+      },
+      {
+        id: 6,
+        name: "Pekara Klas",
+        item: "Večernji paket iznenađenja (peciva i testenina)",
+        category: "Hrana i pekare",
+        type: "Paket iznenađenja",
+        city: "Subotica",
+        region: "Vojvodina",
+        expiry: "Ističe danas u 20:30",
+        time: "19:00–20:30",
+        distance: "350 m",
+        originalPrice: 640,
+        price: 320,
+        left: 7,
+        icon: "fa-gift",
+        bg: "from-yellow-100 to-amber-50"
+      },
+      {
+        id: 7,
+        name: "Market EkoKorpa",
+        item: "Paket nege i higijene (šampon, gel, sapun)",
+        category: "Kozmetika i nega",
+        type: "Paket iznenađenja",
+        city: "Beograd",
+        region: "Beograd",
+        expiry: "Rok: 01/2027 (kratak rok)",
+        time: "12:00–21:00",
+        distance: "700 m",
+        originalPrice: 1800,
+        price: 900,
+        left: 4,
+        icon: "fa-box-open",
+        bg: "from-lime-100 to-emerald-50"
+      },
+      {
+        id: 8,
+        name: "Porodični Market",
+        item: "Paket kućne hemije (sredstva za čišćenje)",
+        category: "Kućna hemija",
+        type: "Paket iznenađenja",
+        city: "Kosovska Mitrovica",
+        region: "Kosovo i Metohija",
+        expiry: "Rok: 05/2027 (redizajn amb.)",
+        time: "09:00–20:00",
+        distance: "400 m",
+        originalPrice: 1400,
+        price: 700,
+        left: 5,
+        icon: "fa-basket-shopping",
+        bg: "from-amber-100 to-lime-50"
+      },
+      {
+        id: 9,
+        name: "Farmacija Centar",
+        item: "Magnezijum B6 + elektroliti (paket)",
+        category: "Suplementi i apoteka",
+        type: "Paket iznenađenja",
+        city: "Novi Sad",
+        region: "Vojvodina",
+        expiry: "Rok: 02/2027 (kratak rok)",
+        time: "09:00–21:00",
+        distance: "550 m",
+        originalPrice: 1200,
+        price: 600,
+        left: 3,
+        icon: "fa-capsules",
+        bg: "from-emerald-100 to-sky-50"
+      },
+      {
+        id: 10,
+        name: "Crveni krst Partner Punkt",
+        item: "Humanitarni paket (konzerve + higijena, 0% prov.)",
+        category: "Hrana i pekare",
+        type: "Donacije",
+        city: "Niš",
+        region: "Južna i Istočna Srbija",
+        expiry: "Odmah spremno za donaciju",
+        time: "Direktna isporuka",
+        distance: "0% provizije",
+        originalPrice: 1000,
+        price: 500,
+        left: 12,
+        icon: "fa-hand-holding-heart",
+        bg: "from-orange-100 to-rose-50"
+      }
+    ];
+
+    // Stanje aplikacije
+    let state = {
+      region: 'Svi regioni',
+      type: 'Sve',
+      category: 'Sve',
+      search: '',
+      cart: [],
+      donationOrg: 'Crveni krst Srbije',
+      donationQty: 1,
+      donationPrice: 350
+    };
+
+    // DOM elementi
+    const offersGrid = document.getElementById('offers-grid');
+    const emptyState = document.getElementById('empty-state');
+    const resultsCount = document.getElementById('results-count');
+    const regionSelect = document.getElementById('region-select');
+    const regionSelectMobile = document.getElementById('region-select-mobile');
+    const searchInput = document.getElementById('search-input');
+    const quickButtons = document.querySelectorAll('.quick-filter-btn');
+    const resetFiltersBtn = document.getElementById('reset-filters-btn');
+
+    // Korpa elementi
+    const cartDrawer = document.getElementById('cart-drawer');
+    const cartBackdrop = document.getElementById('cart-backdrop');
+    const cartPanel = document.getElementById('cart-panel');
+    const openCartBtn = document.getElementById('open-cart-btn');
+    const closeCartBtn = document.getElementById('close-cart-btn');
+    const cartBadge = document.getElementById('cart-badge');
+    const cartItemsContainer = document.getElementById('cart-items-container');
+    const cartSavingsEl = document.getElementById('cart-savings');
+    const cartTotalEl = document.getElementById('cart-total');
+    const checkoutBtn = document.getElementById('checkout-btn');
+    const cartFooter = document.getElementById('cart-footer');
+    const checkoutSuccess = document.getElementById('checkout-success');
+    const pickupCodeEl = document.getElementById('pickup-code');
+    const checkoutSummaryNote = document.getElementById('checkout-summary-note');
+    const newOrderBtn = document.getElementById('new-order-btn');
+
+    // Toast funkcija
+    function showToast(message, isDonation = false) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white transition-all duration-300 ${isDonation ? 'bg-terracotta' : 'bg-forest'}`;
+      toast.innerHTML = `<i class="fa-solid ${isDonation ? 'fa-heart' : 'fa-circle-check'}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // Formatiranje cene
+    function formatRSD(val) {
+      return val.toLocaleString('sr-RS') + ' RSD';
+    }
+
+    // Renderovanje kartica ponude
+    function renderOffers() {
+      const filtered = offersData.filter(offer => {
+        const matchRegion = state.region === 'Svi regioni' || offer.region === state.region;
+        const matchType = state.type === 'Sve' || offer.type === state.type;
+        const matchCat = state.category === 'Sve' || offer.category === state.category;
+        const query = state.search.trim().toLowerCase();
+        const matchSearch = !query ||
+          offer.name.toLowerCase().includes(query) ||
+          offer.item.toLowerCase().includes(query) ||
+          offer.expiry.toLowerCase().includes(query) ||
+          offer.city.toLowerCase().includes(query);
+        return matchRegion && matchType && matchCat && matchSearch;
+      });
+
+      resultsCount.textContent = `Prikazano ${filtered.length} ${filtered.length === 1 ? 'lokal' : (filtered.length >= 2 && filtered.length <= 4 ? 'lokala' : 'lokala')}`;
+
+      if (filtered.length === 0) {
+        offersGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      offersGrid.innerHTML = filtered.map(offer => {
+        const isSurprise = offer.type === 'Paket iznenađenja';
+        const isDonationOffer = offer.type === 'Donacije';
+        const badgeClass = isDonationOffer
+          ? 'bg-terracotta text-white'
+          : (isSurprise ? 'bg-forest-light text-cream' : 'bg-forest text-cream');
+        const badgeIcon = isDonationOffer
+          ? '<i class="fa-solid fa-heart mr-1"></i>'
+          : (isSurprise ? '<i class="fa-solid fa-gift mr-1"></i>' : '<i class="fa-solid fa-utensils mr-1"></i>');
+
+        return `
+          <article class="card-hover bg-white rounded-2xl overflow-hidden border border-forest/10 flex flex-col">
+            <!-- Vizuelni vrh kartice -->
+            <div class="relative h-36 bg-gradient-to-br ${offer.bg} flex items-center justify-center p-4">
+              <i class="fa-solid ${offer.icon} text-4xl text-forest/70"></i>
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeClass}">
+                ${badgeIcon}${offer.type}
+              </span>
+              <span class="absolute top-3 right-3 px-2 py-1 rounded-full text-[11px] font-bold bg-white/90 text-forest shadow-sm">
+                -50%
+              </span>
+              <span class="absolute bottom-2.5 right-3 text-[11px] font-semibold bg-forest/85 text-cream px-2 py-0.5 rounded-md">
+                Ostalo: ${offer.left}
+              </span>
+            </div>
+
+            <!-- Sadržaj kartice -->
+            <div class="p-5 flex-1 flex flex-col">
+              <div class="flex items-start justify-between gap-2 mb-1">
+                <h3 class="font-display font-bold text-lg text-forest leading-tight">${offer.name}</h3>
+              </div>
+              <p class="text-sm text-forest/80 font-medium mb-2 line-clamp-2">${offer.item}</p>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-terracotta bg-terracotta-soft px-2.5 py-1 rounded-lg w-fit mb-3">
+                <i class="fa-solid fa-hourglass-half"></i>${offer.expiry}
+              </span>
+
+              <div class="space-y-1.5 text-xs text-forest/65 mb-4">
+                <p><i class="fa-solid fa-location-dot text-terracotta w-4"></i>${offer.city} • ${offer.distance}</p>
+                <p><i class="fa-regular fa-clock text-forest-light w-4"></i>Preuzimanje: ${offer.time}</p>
+              </div>
+
+              <!-- Cena i dugmad -->
+              <div class="mt-auto pt-4 border-t border-forest/10">
+                <div class="flex items-baseline gap-2 mb-3">
+                  <span class="text-xl font-bold text-forest">${formatRSD(offer.price)}</span>
+                  <span class="text-xs text-forest/45 line-through">${formatRSD(offer.originalPrice)}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onclick="addToCart(${offer.id}, ${isDonationOffer})"
+                    class="py-2 px-3 rounded-xl bg-forest hover:bg-forest-light text-cream text-xs font-bold transition-colors active:scale-95"
+                  >
+                    ${isDonationOffer ? 'Doniraj paket' : 'Rezerviši'}
+                  </button>
+                  <button
+                    type="button"
+                    onclick="addToCart(${offer.id}, true)"
+                    class="py-2 px-3 rounded-xl bg-terracotta-soft hover:bg-terracotta text-terracotta hover:text-white text-xs font-bold transition-colors active:scale-95 flex items-center justify-center gap-1"
+                  >
+                    <i class="fa-solid fa-heart text-[10px]"></i> Doniraj
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Dodavanje u korpu
+    window.addToCart = function(id, isDonation) {
+      const offer = offersData.find(o => o.id === id);
+      if (!offer) return;
+
+      const existing = state.cart.find(item => item.id === id && item.isDonation === isDonation);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({
+          ...offer,
+          isDonation,
+          qty: 1
+        });
+      }
+
+      updateCartUI();
+      if (isDonation) {
+        showToast(`Donacija za „${offer.name}“ dodata (0% provizije)`, true);
+      } else {
+        showToast(`Rezervisano: ${offer.name}`);
+      }
+    };
+
+    // Promena količine / brisanje iz korpe
+    window.updateQty = function(index, delta) {
+      if (!state.cart[index]) return;
+      state.cart[index].qty += delta;
+      if (state.cart[index].qty <= 0) {
+        state.cart.splice(index, 1);
+      }
+      updateCartUI();
+    };
+
+    // Ažuriranje korpe
+    function updateCartUI() {
+      const totalCount = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      cartBadge.textContent = totalCount;
+
+      if (state.cart.length === 0) {
+        cartItemsContainer.innerHTML = `
+          <div class="text-center py-12">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-forest-soft text-forest/50 flex items-center justify-center mb-3">
+              <i class="fa-solid fa-bag-shopping text-2xl"></i>
+            </div>
+            <p class="font-bold text-forest">Korpa je prazna</p>
+            <p class="text-xs text-forest/65 mt-1">Dodaj obrok za sebe ili doniraj bez provizije.</p>
+          </div>
+        `;
+        cartSavingsEl.textContent = '0 RSD';
+        cartTotalEl.textContent = '0 RSD';
+        checkoutBtn.disabled = true;
+        return;
+      }
+
+      let total = 0;
+      let savings = 0;
+
+      cartItemsContainer.innerHTML = state.cart.map((item, idx) => {
+        total += item.price * item.qty;
+        savings += (item.originalPrice - item.price) * item.qty;
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-forest/10 flex gap-3 items-start">
+            <div class="w-11 h-11 rounded-xl ${item.isDonation ? 'bg-terracotta-soft text-terracotta' : 'bg-forest-soft text-forest'} flex items-center justify-center shrink-0">
+              <i class="fa-solid ${item.isDonation ? 'fa-heart' : item.icon}"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <p class="font-bold text-sm text-forest truncate">${item.name}</p>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${item.isDonation ? 'bg-terracotta-soft text-terracotta' : 'bg-forest-soft text-forest'}">
+                  ${item.isDonation ? 'Donacija 0%' : 'Lično'}
+                </span>
+              </div>
+              <p class="text-xs text-forest/70 truncate mb-2">${item.item}</p>
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-forest">${formatRSD(item.price * item.qty)}</span>
+                <div class="flex items-center gap-2 bg-cream rounded-lg px-1.5 py-0.5 border border-forest/10">
+                  <button type="button" onclick="updateQty(${idx}, -1)" class="w-6 h-6 flex items-center justify-center text-forest font-bold hover:text-terracotta">-</button>
+                  <span class="text-xs font-bold text-forest w-4 text-center">${item.qty}</span>
+                  <button type="button" onclick="updateQty(${idx}, 1)" class="w-6 h-6 flex items-center justify-center text-forest font-bold hover:text-terracotta">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      cartSavingsEl.textContent = formatRSD(savings);
+      cartTotalEl.textContent = formatRSD(total);
+      checkoutBtn.disabled = false;
+    }
+
+    // Drawer kontrola
+    function openDrawer() {
+      cartDrawer.classList.remove('hidden');
+      checkoutSuccess.classList.add('hidden');
+      cartItemsContainer.classList.remove('hidden');
+      cartFooter.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        cartBackdrop.classList.remove('opacity-0');
+        cartPanel.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeDrawer() {
+      cartBackdrop.classList.add('opacity-0');
+      cartPanel.classList.add('translate-x-full');
+      setTimeout(() => cartDrawer.classList.add('hidden'), 260);
+    }
+
+    openCartBtn.addEventListener('click', openDrawer);
+    closeCartBtn.addEventListener('click', closeDrawer);
+    cartBackdrop.addEventListener('click', closeDrawer);
+
+    // Potvrda porudžbine
+    checkoutBtn.addEventListener('click', () => {
+      const code = 'SZN-' + Math.floor(100000 + Math.random() * 900000);
+      const donatedCount = state.cart.filter(i => i.isDonation).reduce((s, i) => s + i.qty, 0);
+      pickupCodeEl.textContent = code;
+      checkoutSummaryNote.textContent = donatedCount > 0
+        ? `Uključuje i ${donatedCount} doniranih paketa/obroka prosleđenih bez provizije. Hvala ti!`
+        : 'Svi artikli te čekaju u lokalu u navedenom terminu preuzimanja.';
+
+      cartItemsContainer.classList.add('hidden');
+      cartFooter.classList.add('hidden');
+      checkoutSuccess.classList.remove('hidden');
+
+      state.cart = [];
+      updateCartUI();
+    });
+
+    newOrderBtn.addEventListener('click', closeDrawer);
+
+    // Event listeneri za filtere
+    function syncRegion(val) {
+      state.region = val;
+      regionSelect.value = val;
+      regionSelectMobile.value = val;
+      renderOffers();
+    }
+
+    regionSelect.addEventListener('change', e => syncRegion(e.target.value));
+    regionSelectMobile.addEventListener('change', e => syncRegion(e.target.value));
+
+    searchInput.addEventListener('input', e => {
+      state.search = e.target.value;
+      renderOffers();
+    });
+
+    quickButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const spec = btn.dataset.quick;
+        if (spec === 'Sve') {
+          state.type = 'Sve';
+          state.category = 'Sve';
+        } else if (spec.startsWith('cat:')) {
+          state.category = spec.slice(4);
+          state.type = 'Sve';
+        } else if (spec.startsWith('type:')) {
+          state.type = spec.slice(5);
+          state.category = 'Sve';
+        }
+
+        quickButtons.forEach(b => {
+          const isDonBtn = b.dataset.quick === 'type:Donacije';
+          b.className = `quick-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream ${isDonBtn ? 'text-terracotta hover:bg-terracotta-soft' : 'text-forest hover:bg-forest-soft'} transition-all`;
+        });
+        const isSelectedDon = spec === 'type:Donacije';
+        btn.className = `quick-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold ${isSelectedDon ? 'bg-terracotta text-white' : 'bg-forest text-cream'} transition-all`;
+        renderOffers();
+      });
+    });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      state.region = 'Svi regioni';
+      state.type = 'Sve';
+      state.category = 'Sve';
+      state.search = '';
+      regionSelect.value = 'Svi regioni';
+      regionSelectMobile.value = 'Svi regioni';
+      searchInput.value = '';
+      quickButtons[0].click();
+      renderOffers();
+    });
+
+    // Interaktivni modul brze donacije
+    const orgButtons = document.querySelectorAll('.org-btn');
+    const qtyButtons = document.querySelectorAll('.donate-qty-btn');
+    const donateBtnAmount = document.getElementById('donate-btn-amount');
+    const quickDonateBtn = document.getElementById('quick-donate-btn');
+    const donateConfirmation = document.getElementById('donate-confirmation');
+    const donateConfCode = document.getElementById('donate-conf-code');
+    const donateConfText = document.getElementById('donate-conf-text');
+
+    orgButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.donationOrg = btn.dataset.org;
+        orgButtons.forEach(b => {
+          b.className = 'org-btn p-3.5 rounded-xl border-2 border-forest/15 bg-cream text-left transition-all hover:border-forest/40';
+          b.querySelector('i').className = 'fa-regular fa-circle text-forest/40';
+        });
+        btn.className = 'org-btn p-3.5 rounded-xl border-2 border-forest bg-forest-soft/50 text-left transition-all';
+        btn.querySelector('i').className = 'fa-solid fa-circle-check text-forest';
+      });
+    });
+
+    qtyButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.donationQty = parseInt(btn.dataset.qty, 10);
+        state.donationPrice = parseInt(btn.dataset.price, 10);
+        donateBtnAmount.textContent = formatRSD(state.donationPrice);
+        qtyButtons.forEach(b => {
+          b.className = 'donate-qty-btn py-3 rounded-xl border-2 border-forest/15 bg-cream text-forest font-bold text-sm transition-all hover:border-terracotta/50';
+        });
+        btn.className = 'donate-qty-btn py-3 rounded-xl border-2 border-terracotta bg-terracotta-soft text-terracotta font-bold text-sm transition-all';
+      });
+    });
+
+    quickDonateBtn.addEventListener('click', () => {
+      const code = 'SZN-DON-' + Math.floor(1000 + Math.random() * 9000);
+      donateConfCode.textContent = code;
+      donateConfText.textContent = `Uspešno ste donirali ${state.donationQty} ${state.donationQty === 1 ? 'paket/obrok' : 'paketa/obroka'} (${formatRSD(state.donationPrice)}, 0% provizije) organizaciji ${state.donationOrg}.`;
+      donateConfirmation.classList.remove('hidden');
+      showToast(`Hvala! Donacija je prosleđena organizaciji ${state.donationOrg}.`, true);
+    });
+
+    // Inicijalno renderovanje
+    renderOffers();
+    updateCartUI();
+  </script>
+</body>
+</html>
